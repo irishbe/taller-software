@@ -5,16 +5,23 @@ Frontend en **React + Vite**, backend en **Spring Boot** y base de datos en
 **PostgreSQL**, comunicados por una **API REST** y protegidos con **Spring Security**
 (sesiones con cookies y roles de administrador, docente y estudiante).
 
-```
+<p align="center">
+  <img src="assets/gestion-estudiantes.png" alt="Interfaz del sistema de gestión de estudiantes" width="100%">
+</p>
+
+## Estructura del proyecto
+
+```text
 sistema-universitario/
+├── assets/
+│   └── gestion-estudiantes.png
 ├── 1-entregas/       # Los tres entregables: informe en PDF y código de cada uno
 │   ├── entrega-1/    # Grupo08_Entrega1.pdf + codigo-entregable-1.zip
 │   ├── entrega-2/    # Grupo08_Entrega2.pdf + codigo-entregable-2.zip
 │   └── entrega-3/    # Grupo08_Entrega3.pdf + codigo-entregable-3.zip
 ├── backend/          # Spring Boot 4.2 (Java 25) + Spring Security + PostgreSQL
 ├── frontend/         # React 19 + Vite 8 + React Router
-└── documentos/       # Informe y evidencias de cada entregable
-                      # (se mantiene en el disco, fuera del control de versiones)
+└── README.md
 ```
 
 ## Entregables
@@ -32,10 +39,6 @@ sistema-universitario/
 | `backend/` | API REST de estudiantes, autenticación con Spring Security, sesiones con cookie `JSESSIONID`, cursos y calificaciones por rol |
 | `frontend/` | Pantalla de inicio de sesión, rutas protegidas por rol, CRUD de estudiantes con buscador y contador, cursos y calificaciones |
 | `1-entregas/` | El informe en PDF y el código de cada entrega |
-| `documentos/` | Informe en Markdown, respuestas de evaluación, trazabilidad, bitácora y evidencias de cada entrega |
-
-> La carpeta `documentos/` contiene la documentación de las tres entregas. Se entrega por
-> separado (el informe en PDF) y por eso no se versiona aquí.
 
 ## Cómo levantar el proyecto
 
