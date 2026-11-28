@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Buscador from './components/Buscador'
+import Contador from './components/Contador'
 import EstudianteForm from './components/EstudianteForm'
 import EstudianteLista from './components/EstudianteLista'
 import Mensaje from './components/Mensaje'
@@ -15,6 +17,14 @@ const ETIQUETAS_API = {
   cargando: 'Conectando...',
 }
 
+function ordenarPorApellido(estudiantes) {
+  return [...estudiantes].sort(
+    (a, b) =>
+      a.apellido.localeCompare(b.apellido, 'es') ||
+      a.nombre.localeCompare(b.nombre, 'es'),
+  )
+}
+
 function App() {
   const [estudiantes, setEstudiantes] = useState([])
   const [cargando, setCargando] = useState(true)
@@ -23,6 +33,7 @@ function App() {
   const [estudianteEditando, setEstudianteEditando] = useState(null)
   const [mensaje, setMensaje] = useState(null)
   const [estadoApi, setEstadoApi] = useState('cargando')
+  const [busqueda, setBusqueda] = useState('')
   const formularioRef = useRef(null)
 
   const cargarEstudiantes = useCallback(async () => {
@@ -52,21 +63,30 @@ function App() {
 
     try {
       if (estudianteEditando) {
-        await actualizarEstudiante(estudianteEditando.id, datos)
+        const actualizado = await actualizarEstudiante(estudianteEditando.id, datos)
+
+        setEstudiantes((anteriores) =>
+          ordenarPorApellido(
+            anteriores.map((estudiante) =>
+              estudiante.id === actualizado.id ? actualizado : estudiante,
+            ),
+          ),
+        )
         setMensaje({
           tipo: 'exito',
           texto: 'Estudiante actualizado correctamente.',
         })
         setEstudianteEditando(null)
       } else {
-        await crearEstudiante(datos)
+        const creado = await crearEstudiante(datos)
+
+        setEstudiantes((anteriores) => ordenarPorApellido([...anteriores, creado]))
         setMensaje({
           tipo: 'exito',
           texto: 'Estudiante registrado correctamente.',
         })
       }
 
-      await cargarEstudiantes()
       return true
     } catch (error) {
       setMensaje({ tipo: 'error', texto: error.message })
@@ -101,6 +121,10 @@ function App() {
 
     try {
       await eliminarEstudiante(estudiante.id)
+
+      setEstudiantes((anteriores) =>
+        anteriores.filter((registrado) => registrado.id !== estudiante.id),
+      )
       setMensaje({
         tipo: 'exito',
         texto: 'Estudiante eliminado correctamente.',
@@ -109,14 +133,26 @@ function App() {
       if (estudianteEditando?.id === estudiante.id) {
         setEstudianteEditando(null)
       }
-
-      await cargarEstudiantes()
     } catch (error) {
       setMensaje({ tipo: 'error', texto: error.message })
     } finally {
       setEliminandoId(null)
     }
   }
+
+  const busquedaActiva = busqueda.trim().length > 0
+
+  const estudiantesFiltrados = useMemo(() => {
+    const termino = busqueda.trim().toLowerCase()
+
+    if (!termino) {
+      return estudiantes
+    }
+
+    return estudiantes.filter((estudiante) =>
+      `${estudiante.nombre} ${estudiante.apellido}`.toLowerCase().includes(termino),
+    )
+  }, [estudiantes, busqueda])
 
   return (
     <div className="aplicacion">
@@ -209,10 +245,21 @@ function App() {
                 REST.
               </p>
 
+              <div className="barra-lista">
+                <Buscador valor={busqueda} onCambiar={setBusqueda} />
+
+                <Contador
+                  total={estudiantes.length}
+                  resultados={estudiantesFiltrados.length}
+                  hayBusqueda={busquedaActiva}
+                />
+              </div>
+
               <EstudianteLista
-                estudiantes={estudiantes}
+                estudiantes={estudiantesFiltrados}
                 cargando={cargando}
                 eliminandoId={eliminandoId}
+                busqueda={busqueda}
                 onEditar={editarEstudiante}
                 onEliminar={eliminarEstudianteConfirmado}
               />

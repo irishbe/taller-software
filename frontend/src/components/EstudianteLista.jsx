@@ -26,6 +26,7 @@ function EstudianteLista({
   estudiantes,
   cargando,
   eliminandoId,
+  busqueda = '',
   onEditar,
   onEliminar,
 }) {
@@ -39,6 +40,8 @@ function EstudianteLista({
   }
 
   if (estudiantes.length === 0) {
+    const hayBusqueda = busqueda.trim().length > 0
+
     return (
       <div className="estado-vacio">
         <div className="estado-vacio-icono" aria-hidden="true">
@@ -51,8 +54,16 @@ function EstudianteLista({
             />
           </svg>
         </div>
-        <h3>No hay estudiantes registrados</h3>
-        <p>Usa el formulario para agregar el primer estudiante.</p>
+        <h3>
+          {hayBusqueda
+            ? 'Ninguna coincidencia'
+            : 'No hay estudiantes registrados'}
+        </h3>
+        <p>
+          {hayBusqueda
+            ? `No se encontró ningún estudiante con "${busqueda.trim()}".`
+            : 'Usa el formulario para agregar el primer estudiante.'}
+        </p>
       </div>
     )
   }
