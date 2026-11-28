@@ -3,7 +3,7 @@
 documentos/
 
 # Paquetes de código de cada entregable (un ZIP por entrega, con git archive)
-hitos/*/codigo-entregable-*.zip
+1-entregas/*/codigo-entregable-*.zip
 
 # Dependencias y artefactos de compilación
 node_modules/
