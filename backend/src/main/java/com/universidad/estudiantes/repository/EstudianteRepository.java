@@ -11,6 +11,8 @@ public interface EstudianteRepository extends JpaRepository<Estudiante, Long> {
 
     List<Estudiante> findAllByOrderByApellidoAscNombreAsc();
 
+    java.util.Optional<Estudiante> findByEmail(String email);
+
     boolean existsByDocumento(String documento);
 
     boolean existsByEmail(String email);

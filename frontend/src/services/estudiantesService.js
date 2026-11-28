@@ -27,7 +27,10 @@ async function solicitar(url, opciones = {}) {
   let response
 
   try {
-    response = await fetch(url, opciones)
+    response = await fetch(url, {
+      ...opciones,
+      credentials: 'include',
+    })
   } catch {
     throw new Error(
       'No se pudo conectar con el servidor. Verifica que el backend esté encendido.',

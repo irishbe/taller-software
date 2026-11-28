@@ -1,228 +1,62 @@
-import { useMemo, useRef, useState } from 'react'
-import Buscador from './components/Buscador'
-import Contador from './components/Contador'
-import EstudianteForm from './components/EstudianteForm'
-import EstudianteLista from './components/EstudianteLista'
-import Mensaje from './components/Mensaje'
-import { useEstudiantes } from './hooks/useEstudiantes'
-
-const ETIQUETAS_API = {
-  conectada: 'API conectada',
-  error: 'Sin conexión',
-  cargando: 'Conectando...',
-}
+import { Navigate, Route, Routes } from 'react-router-dom'
+import NavBar from './components/NavBar'
+import ProtectedRoute from './auth/ProtectedRoute'
+import PaginaCursos from './pages/PaginaCursos'
+import PaginaEstudiantes from './pages/PaginaEstudiantes'
+import PaginaLogin from './pages/PaginaLogin'
+import PaginaMisCalificaciones from './pages/PaginaMisCalificaciones'
+import { useAuth } from './auth/AuthContext'
 
 function App() {
-  const {
-    estudiantes,
-    cargando,
-    mensaje,
-    estadoApi,
-    registrarEstudiante,
-    actualizarEstudiante,
-    eliminarEstudiante,
-    cerrarMensaje,
-  } = useEstudiantes()
+  const { usuario, cargando } = useAuth()
 
-  const [busqueda, setBusqueda] = useState('')
-  const [estudianteEditando, setEstudianteEditando] = useState(null)
-  const [eliminandoId, setEliminandoId] = useState(null)
-  const [guardando, setGuardando] = useState(false)
-  const formularioRef = useRef(null)
-
-  async function guardarEstudiante(datos) {
-    setGuardando(true)
-
-    try {
-      if (estudianteEditando) {
-        const actualizado = await actualizarEstudiante(estudianteEditando.id, datos)
-
-        if (actualizado) {
-          setEstudianteEditando(null)
-        }
-
-        return actualizado
-      }
-
-      return await registrarEstudiante(datos)
-    } finally {
-      setGuardando(false)
-    }
-  }
-
-  function editarEstudiante(estudiante) {
-    setEstudianteEditando(estudiante)
-    formularioRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
-  function cancelarEdicion() {
-    setEstudianteEditando(null)
-  }
-
-  async function eliminarEstudianteConfirmado(estudiante) {
-    const confirmado = window.confirm(
-      `¿Eliminar a ${estudiante.nombre} ${estudiante.apellido}? Esta acción no se puede deshacer.`,
+  if (cargando) {
+    return (
+      <div className="pantalla-carga" role="status">
+        <span className="spinner" aria-hidden="true" />
+        Verificando la sesión...
+      </div>
     )
-
-    if (!confirmado) {
-      return
-    }
-
-    setEliminandoId(estudiante.id)
-
-    try {
-      const eliminado = await eliminarEstudiante(estudiante.id)
-
-      if (eliminado && estudianteEditando?.id === estudiante.id) {
-        setEstudianteEditando(null)
-      }
-    } finally {
-      setEliminandoId(null)
-    }
   }
-
-  const busquedaActiva = busqueda.trim().length > 0
-
-  const estudiantesFiltrados = useMemo(() => {
-    const termino = busqueda.trim().toLowerCase()
-
-    if (!termino) {
-      return estudiantes
-    }
-
-    return estudiantes.filter((estudiante) =>
-      `${estudiante.nombre} ${estudiante.apellido}`.toLowerCase().includes(termino),
-    )
-  }, [estudiantes, busqueda])
 
   return (
     <div className="aplicacion">
-      <header className="cabecera">
-        <div className="contenido cabecera-contenido">
-          <div className="marca">
-            <div className="marca-logo" aria-hidden="true">
-              <svg viewBox="0 0 32 32" width="30" height="30" fill="none">
-                <path
-                  d="M4 12.5 16 6l12 6.5L16 19 4 12.5Z"
-                  fill="currentColor"
-                />
-                <path
-                  d="M9 16v5.2c0 2.4 3.1 4.3 7 4.3s7-1.9 7-4.3V16"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M28 12.5v7"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </div>
-            <div>
-              <p className="marca-etiqueta">Sistema académico</p>
-              <h1>Gestión de estudiantes</h1>
-            </div>
-          </div>
+      {usuario && <NavBar />}
 
-          <div className="cabecera-info">
-            <span className="pildora">React + Spring Boot</span>
-            <span className="pildora pildora--secundaria">PostgreSQL</span>
-          </div>
-        </div>
-      </header>
-
-      <main className="principal">
-        <div className="contenido">
-          <div className="rejilla-principal">
-            <section className="panel panel-formulario" ref={formularioRef}>
-              <div className="panel-encabezado">
-                <div>
-                  <p className="panel-etiqueta">
-                    {estudianteEditando ? 'Editando registro' : 'Nuevo registro'}
-                  </p>
-                  <h2>
-                    {estudianteEditando
-                      ? 'Actualizar estudiante'
-                      : 'Registrar estudiante'}
-                  </h2>
-                </div>
-
-                {estudianteEditando && (
-                  <span className="insignia">ID {estudianteEditando.id}</span>
-                )}
-              </div>
-
-              <p className="panel-descripcion">
-                {estudianteEditando
-                  ? 'Modifica los datos y guarda los cambios. El documento y el correo deben seguir siendo únicos.'
-                  : 'Completa los datos del estudiante. Los campos con * son obligatorios.'}
-              </p>
-
-              <EstudianteForm
-                estudianteEditando={estudianteEditando}
-                onGuardar={guardarEstudiante}
-                onCancelar={cancelarEdicion}
-                guardando={guardando}
-              />
-            </section>
-
-            <section className="panel panel-lista">
-              <div className="panel-encabezado">
-                <div>
-                  <p className="panel-etiqueta">Base de datos</p>
-                  <h2>Estudiantes registrados</h2>
-                </div>
-
-                <span className={`estado-api estado-api--${estadoApi}`}>
-                  <span className="punto" aria-hidden="true" />
-                  {ETIQUETAS_API[estadoApi]}
-                </span>
-              </div>
-
-              <p className="panel-descripcion">
-                Información guardada en PostgreSQL y consultada mediante la API
-                REST.
-              </p>
-
-              <div className="barra-lista">
-                <Buscador valor={busqueda} onCambiar={setBusqueda} />
-
-                <Contador
-                  total={estudiantes.length}
-                  resultados={estudiantesFiltrados.length}
-                  hayBusqueda={busquedaActiva}
-                />
-              </div>
-
-              <EstudianteLista
-                estudiantes={estudiantesFiltrados}
-                cargando={cargando}
-                eliminandoId={eliminandoId}
-                busqueda={busqueda}
-                onEditar={editarEstudiante}
-                onEliminar={eliminarEstudianteConfirmado}
-              />
-            </section>
-          </div>
-        </div>
-      </main>
-
-      <footer className="pie">
-        <div className="contenido">
-          <p>
-            Proyecto académico · CRUD de estudiantes · React + Spring Boot +
-            PostgreSQL
-          </p>
-        </div>
-      </footer>
-
-      <Mensaje
-        tipo={mensaje?.tipo}
-        texto={mensaje?.texto}
-        onCerrar={cerrarMensaje}
-      />
+      <Routes>
+        <Route
+          path="/login"
+          element={usuario ? <Navigate to="/estudiantes" replace /> : <PaginaLogin />}
+        />
+        <Route
+          path="/estudiantes"
+          element={
+            <ProtectedRoute>
+              <PaginaEstudiantes />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/cursos"
+          element={
+            <ProtectedRoute>
+              <PaginaCursos />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/mis-calificaciones"
+          element={
+            <ProtectedRoute roles={['ESTUDIANTE']}>
+              <PaginaMisCalificaciones />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="*"
+          element={<Navigate to={usuario ? '/estudiantes' : '/login'} replace />}
+        />
+      </Routes>
     </div>
   )
 }

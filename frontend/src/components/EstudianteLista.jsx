@@ -27,6 +27,7 @@ function EstudianteLista({
   cargando,
   eliminandoId,
   busqueda = '',
+  mostrarAcciones = true,
   onEditar,
   onEliminar,
 }) {
@@ -77,7 +78,7 @@ function EstudianteLista({
             <th>Documento</th>
             <th>Carrera</th>
             <th>Semestre</th>
-            <th className="columna-acciones">Acciones</th>
+            {mostrarAcciones && <th className="columna-acciones">Acciones</th>}
           </tr>
         </thead>
         <tbody>
@@ -109,28 +110,30 @@ function EstudianteLista({
               <td>
                 <span className="badge-semestre">{estudiante.semestre}°</span>
               </td>
-              <td>
-                <div className="acciones-tabla">
-                  <button
-                    type="button"
-                    className="boton-tabla boton-tabla--editar"
-                    onClick={() => onEditar(estudiante)}
-                    disabled={eliminandoId === estudiante.id}
-                    aria-label={`Editar a ${estudiante.nombre} ${estudiante.apellido}`}
-                  >
-                    Editar
-                  </button>
-                  <button
-                    type="button"
-                    className="boton-tabla boton-tabla--eliminar"
-                    onClick={() => onEliminar(estudiante)}
-                    disabled={eliminandoId === estudiante.id}
-                    aria-label={`Eliminar a ${estudiante.nombre} ${estudiante.apellido}`}
-                  >
-                    {eliminandoId === estudiante.id ? 'Eliminando...' : 'Eliminar'}
-                  </button>
-                </div>
-              </td>
+              {mostrarAcciones && (
+                <td>
+                  <div className="acciones-tabla">
+                    <button
+                      type="button"
+                      className="boton-tabla boton-tabla--editar"
+                      onClick={() => onEditar(estudiante)}
+                      disabled={eliminandoId === estudiante.id}
+                      aria-label={`Editar a ${estudiante.nombre} ${estudiante.apellido}`}
+                    >
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      className="boton-tabla boton-tabla--eliminar"
+                      onClick={() => onEliminar(estudiante)}
+                      disabled={eliminandoId === estudiante.id}
+                      aria-label={`Eliminar a ${estudiante.nombre} ${estudiante.apellido}`}
+                    >
+                      {eliminandoId === estudiante.id ? 'Eliminando...' : 'Eliminar'}
+                    </button>
+                  </div>
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

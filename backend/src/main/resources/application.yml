@@ -19,6 +19,14 @@ spring:
 
 server:
   port: ${SERVER_PORT:8080}
+  servlet:
+    session:
+      timeout: ${SESSION_TIMEOUT:15m}
+      cookie:
+        name: JSESSIONID
+        http-only: true
+        same-site: lax
+        secure: false
 
 springdoc:
   swagger-ui:
