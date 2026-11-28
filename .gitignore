@@ -1,6 +1,9 @@
 # Documentación y evidencias de cada entregable.
 # Se entregan aparte (el informe en PDF lo escribes tú), por eso la carpeta
-# "hitos/" se mantiene en el disco pero fuera del control de versiones.
+# "documentos/" se mantiene en el disco pero fuera del control de versiones.
+documentos/
+
+# Código de cada entregable (un ZIP por entrega, generado con git archive)
 hitos/
 
 # Dependencias y artefactos de compilación
