@@ -1,0 +1,22 @@
+# Documentación y evidencias de cada entregable.
+# Se entregan aparte (el informe en PDF lo escribes tú), por eso la carpeta
+# "hitos/" se mantiene en el disco pero fuera del control de versiones.
+hitos/
+
+# Dependencias y artefactos de compilación
+node_modules/
+dist/
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+
+# Base de datos local del proyecto
+.pgdata/
+
+# Sistema operativo y editores
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# Estado interno de Postman
+.postman/

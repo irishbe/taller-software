@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: estudiantes
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/universidad_db}
+    username: ${DB_USER:universidad_app}
+    password: ${DB_PASSWORD:universidad123}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: false
+  jackson:
+    time-zone: America/Lima
+
+server:
+  port: ${SERVER_PORT:8080}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+app:
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+
+logging:
+  level:
+    org.hibernate.SQL: warn
