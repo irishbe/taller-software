@@ -1,15 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import Buscador from './components/Buscador'
 import Contador from './components/Contador'
 import EstudianteForm from './components/EstudianteForm'
 import EstudianteLista from './components/EstudianteLista'
 import Mensaje from './components/Mensaje'
-import {
-  actualizarEstudiante,
-  crearEstudiante,
-  eliminarEstudiante,
-  listarEstudiantes,
-} from './services/estudiantesService'
+import { useEstudiantes } from './hooks/useEstudiantes'
 
 const ETIQUETAS_API = {
   conectada: 'API conectada',
@@ -17,80 +12,39 @@ const ETIQUETAS_API = {
   cargando: 'Conectando...',
 }
 
-function ordenarPorApellido(estudiantes) {
-  return [...estudiantes].sort(
-    (a, b) =>
-      a.apellido.localeCompare(b.apellido, 'es') ||
-      a.nombre.localeCompare(b.nombre, 'es'),
-  )
-}
-
 function App() {
-  const [estudiantes, setEstudiantes] = useState([])
-  const [cargando, setCargando] = useState(true)
-  const [guardando, setGuardando] = useState(false)
-  const [eliminandoId, setEliminandoId] = useState(null)
-  const [estudianteEditando, setEstudianteEditando] = useState(null)
-  const [mensaje, setMensaje] = useState(null)
-  const [estadoApi, setEstadoApi] = useState('cargando')
+  const {
+    estudiantes,
+    cargando,
+    mensaje,
+    estadoApi,
+    registrarEstudiante,
+    actualizarEstudiante,
+    eliminarEstudiante,
+    cerrarMensaje,
+  } = useEstudiantes()
+
   const [busqueda, setBusqueda] = useState('')
+  const [estudianteEditando, setEstudianteEditando] = useState(null)
+  const [eliminandoId, setEliminandoId] = useState(null)
+  const [guardando, setGuardando] = useState(false)
   const formularioRef = useRef(null)
-
-  const cargarEstudiantes = useCallback(async () => {
-    setCargando(true)
-
-    try {
-      const datos = await listarEstudiantes()
-      setEstudiantes(datos)
-      setEstadoApi('conectada')
-      return true
-    } catch (error) {
-      setEstadoApi('error')
-      setMensaje({ tipo: 'error', texto: error.message })
-      return false
-    } finally {
-      setCargando(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    cargarEstudiantes()
-  }, [cargarEstudiantes])
 
   async function guardarEstudiante(datos) {
     setGuardando(true)
-    setMensaje(null)
 
     try {
       if (estudianteEditando) {
         const actualizado = await actualizarEstudiante(estudianteEditando.id, datos)
 
-        setEstudiantes((anteriores) =>
-          ordenarPorApellido(
-            anteriores.map((estudiante) =>
-              estudiante.id === actualizado.id ? actualizado : estudiante,
-            ),
-          ),
-        )
-        setMensaje({
-          tipo: 'exito',
-          texto: 'Estudiante actualizado correctamente.',
-        })
-        setEstudianteEditando(null)
-      } else {
-        const creado = await crearEstudiante(datos)
+        if (actualizado) {
+          setEstudianteEditando(null)
+        }
 
-        setEstudiantes((anteriores) => ordenarPorApellido([...anteriores, creado]))
-        setMensaje({
-          tipo: 'exito',
-          texto: 'Estudiante registrado correctamente.',
-        })
+        return actualizado
       }
 
-      return true
-    } catch (error) {
-      setMensaje({ tipo: 'error', texto: error.message })
-      return false
+      return await registrarEstudiante(datos)
     } finally {
       setGuardando(false)
     }
@@ -98,13 +52,11 @@ function App() {
 
   function editarEstudiante(estudiante) {
     setEstudianteEditando(estudiante)
-    setMensaje(null)
     formularioRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   function cancelarEdicion() {
     setEstudianteEditando(null)
-    setMensaje(null)
   }
 
   async function eliminarEstudianteConfirmado(estudiante) {
@@ -117,24 +69,13 @@ function App() {
     }
 
     setEliminandoId(estudiante.id)
-    setMensaje(null)
 
     try {
-      await eliminarEstudiante(estudiante.id)
+      const eliminado = await eliminarEstudiante(estudiante.id)
 
-      setEstudiantes((anteriores) =>
-        anteriores.filter((registrado) => registrado.id !== estudiante.id),
-      )
-      setMensaje({
-        tipo: 'exito',
-        texto: 'Estudiante eliminado correctamente.',
-      })
-
-      if (estudianteEditando?.id === estudiante.id) {
+      if (eliminado && estudianteEditando?.id === estudiante.id) {
         setEstudianteEditando(null)
       }
-    } catch (error) {
-      setMensaje({ tipo: 'error', texto: error.message })
     } finally {
       setEliminandoId(null)
     }
@@ -280,7 +221,7 @@ function App() {
       <Mensaje
         tipo={mensaje?.tipo}
         texto={mensaje?.texto}
-        onCerrar={() => setMensaje(null)}
+        onCerrar={cerrarMensaje}
       />
     </div>
   )
