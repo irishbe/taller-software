@@ -1,10 +1,9 @@
-# Documentación y evidencias de cada entregable.
-# Se entregan aparte (el informe en PDF lo escribes tú), por eso la carpeta
-# "documentos/" se mantiene en el disco pero fuera del control de versiones.
+# Documentación y evidencias que sirvo para armar los informes.
+# Los informes en PDF de cada entrega sí se versionan, en "hitos/".
 documentos/
 
-# Código de cada entregable (un ZIP por entrega, generado con git archive)
-hitos/
+# Paquetes de código de cada entregable (un ZIP por entrega, con git archive)
+hitos/*/codigo-entregable-*.zip
 
 # Dependencias y artefactos de compilación
 node_modules/
